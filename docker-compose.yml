@@ -1,0 +1,72 @@
+# COMPART: MongoDB + backend API + frontend.
+#   cp .env.example .env   # then edit the secrets
+#   docker compose up -d --build
+# Open http://localhost:8080 (API docs: http://localhost:3000/docs).
+
+services:
+  mongo:
+    image: mongo:7
+    # Prisma needs MongoDB to run as a replica set (one node is enough).
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      # Initiates the replica set on first start, then reports healthy.
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --eval
+        - "try { rs.status().ok } catch (e) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'mongo:27017' }] }).ok }"
+      interval: 5s
+      timeout: 10s
+      retries: 20
+      start_period: 10s
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: mongodb://mongo:27017/compart?replicaSet=rs0&directConnection=true
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set JWT_SECRET_KEY in .env}
+      JWT_REFRESH_TOKEN: ${JWT_REFRESH_TOKEN:?Set JWT_REFRESH_TOKEN in .env}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ADMIN_NAME: ${ADMIN_NAME:-}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-}
+      CORS_ORIGIN: ${CORS_ORIGIN:-}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1d}
+      JWT_REFRESH_EXPIRES_IN: ${JWT_REFRESH_EXPIRES_IN:-30d}
+      NUMBER_OF_PAIRS: ${NUMBER_OF_PAIRS:-20}
+      DEFAULT_CLASSES: ${DEFAULT_CLASSES:-3}
+      DEFAULT_RANKING_ALGORITHM: ${DEFAULT_RANKING_ALGORITHM:-}
+      UPLOAD_MAX_MB: ${UPLOAD_MAX_MB:-5}
+      CSV_MAX_ROWS: ${CSV_MAX_ROWS:-10000}
+      APP_URL: ${APP_URL:-http://localhost:${FRONTEND_PORT:-8080}}
+      SURVEY_BASE_URL: ${SURVEY_BASE_URL:-}
+      EMAIL_HOST: ${EMAIL_HOST:-}
+      EMAIL_PORT: ${EMAIL_PORT:-587}
+      EMAIL_SECURE: ${EMAIL_SECURE:-}
+      EMAIL_USER: ${EMAIL_USER:-}
+      EMAIL_PASSWORD: ${EMAIL_PASSWORD:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+    ports:
+      - "${BACKEND_PORT:-3000}:3000"
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: ${VITE_API_URL:-/api}
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+
+volumes:
+  mongo-data:

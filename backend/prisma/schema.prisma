@@ -1,0 +1,91 @@
+// COMPART data model (MongoDB). Apply with `npx prisma db push`.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model users {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  email        String   @unique
+  password     String
+  username     String
+  name         String
+  refreshToken String?
+  /// Id of the current login; tokens from older logins are rejected.
+  sessionId    String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model taskSets {
+  id               String   @id @default(auto()) @map("_id") @db.ObjectId
+  name             String
+  uploader_user_id String   @db.ObjectId
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model tasks {
+  id               String   @id @default(auto()) @map("_id") @db.ObjectId
+  taskSet_id       String?  @db.ObjectId @map("taskSet_id")
+  uploader_user_id String   @db.ObjectId
+  description      String
+  solution         String
+  initial_score    Int
+  ranked_score     Int?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([taskSet_id])
+}
+
+model participants {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  email       String   @unique
+  name        String
+  designation String
+  location    String
+  institution String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model surveys {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  name            String
+  taskSet_ids     String[] @db.ObjectId @map("taskSet_ids")
+  classes         Int      
+  pairsPerSurvey  Int      
+  created_by      String   @db.ObjectId
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model surveyParticipations {
+  id                 String @id @default(auto()) @map("_id") @db.ObjectId
+  survey_id          String
+  participant_id     String
+  survey_access_code String @unique
+  /// Number of pairs this participant has answered.
+  status             Int    @default(0)
+
+  @@index([survey_id])
+  @@unique([survey_id, participant_id])
+}
+
+model surveyResponses {
+  id                     String   @id @default(auto()) @map("_id") @db.ObjectId
+  surveyParticipation_id String   @db.ObjectId
+  task_1_id          String   @db.ObjectId @map("task_1_id")
+  task_2_id          String   @db.ObjectId @map("task_2_id")
+  difficult_task_id  String?  @db.ObjectId @map("difficult_task_id")
+  createdAt              DateTime @default(now())
+
+  /// task_1_id is always the smaller id, so a pair is stored once per participant.
+  @@unique([surveyParticipation_id, task_1_id, task_2_id])
+}
