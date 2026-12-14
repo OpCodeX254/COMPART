@@ -1,4 +1,7 @@
 import json
+import math
+import sys
+
 import numpy as np
 
 
@@ -11,8 +14,7 @@ def difficulty_classes(scores, ranking_classes):
     for rank, idx in enumerate(order):
         classes[idx] = rank * ranking_classes // n
     return classes
-import math
-import sys
+
 
 def trueskill_ratings(data, ranking_classes=3, initial_mu=25.0, initial_sigma=8.333):
     task_ids = set()
@@ -23,6 +25,8 @@ def trueskill_ratings(data, ranking_classes=3, initial_mu=25.0, initial_sigma=8.
         comparisons.append((p1, p2, difficult))
 
     task_ids = sorted(task_ids)  # fixed order so results are repeatable
+    if not task_ids:
+        return []
     n = len(task_ids)
     task_index = {task: idx for idx, task in enumerate(task_ids)}
 
@@ -68,8 +72,6 @@ def trueskill_ratings(data, ranking_classes=3, initial_mu=25.0, initial_sigma=8.
     return results
 
 if __name__ == "__main__":
-    import sys
-
     # Comparisons are read from stdin as a JSON array of
     # {"task_1_id", "task_2_id", "difficult_task_id"} objects.
     # Optional argv[1]: number of difficulty classes (default 3).

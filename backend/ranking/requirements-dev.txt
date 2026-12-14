@@ -1,0 +1,4 @@
+# Tools for testing and linting the ranking scripts (CI installs these).
+-r requirements.txt
+pytest>=8,<10
+ruff==0.17.7

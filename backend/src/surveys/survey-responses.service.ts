@@ -9,7 +9,7 @@ import { PrismaService } from "src/prisma/prisma.service";
 import { UpdateDifficultyDto } from "./dto/update-difficulty.dto";
 
 /** Largest number of distinct pairs that n tasks can form. */
-export const maxPairs = (taskCount: number) => (taskCount * (taskCount - 1)) / 2;
+export const maxPairs = (taskCount: number) => (taskCount < 2 ? 0 : (taskCount * (taskCount - 1)) / 2);
 
 /**
  * Picks `count` distinct random pairs of ids (capped at all possible pairs).

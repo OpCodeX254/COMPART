@@ -5,3 +5,10 @@ dist
 !.env.example
 **/__pycache__
 *.log
+coverage
+ranking/tests
+ranking/pytest.ini
+ranking/ruff.toml
+ranking/requirements-dev.txt
+**/.pytest_cache
+**/.ruff_cache
