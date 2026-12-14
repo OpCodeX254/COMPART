@@ -38,7 +38,7 @@ export function parseCsv(file: Express.Multer.File | undefined): Promise<Record<
   return new Promise((resolve, reject) => {
     const rows: Record<string, string>[] = [];
     const source = Readable.from(file.buffer);
-    const parser = csv({ mapHeaders: ({ header }) => header.trim().replace(/^﻿/, "") });
+    const parser = csv({ mapHeaders: ({ header }) => header.trim().replace(/^\uFEFF/, "") });
     let done = false;
     const fail = (error: BadRequestException) => {
       if (done) return;

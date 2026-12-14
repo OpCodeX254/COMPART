@@ -86,6 +86,81 @@ const csvCell = (value: string | number) => {
   return `"${safe.replace(/"/g, '""')}"`;
 };
 
+// Declared outside the page component so a re-render does not remount them.
+const InfoPopup = ({
+  show,
+  onClose,
+  content,
+}: {
+  show: boolean;
+  onClose: () => void;
+  content: string;
+}) => {
+  if (!show) return null;
+  return (
+    <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+      <div className="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+        <div className="mt-3 text-center">
+          <h3 className="text-lg leading-6 font-medium text-gray-900">
+            Survey Name Information
+          </h3>
+          <div className="mt-2 px-7 py-3">
+            <p className="text-sm text-gray-500">{content}</p>
+          </div>
+          <div className="items-center px-4 py-3">
+            <button
+              onClick={onClose}
+              className="px-4 py-2 bg-blue-500 text-white text-base font-medium rounded-md w-full shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-300"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const ParticipantStatsPieChart = ({
+  stats,
+}: {
+  stats: SurveyStats["participantStats"];
+}) => {
+  const data = [
+    { name: "Not Started", value: stats.notStarted },
+    { name: "In Progress", value: stats.inProgress },
+    { name: "Finished", value: stats.finished },
+  ];
+
+  const COLORS = ["#0088FE", "#00C49F", "#FFBB28"];
+
+  return (
+    <ResponsiveContainer width="100%" height={300}>
+      <PieChart>
+        <Pie
+          data={data}
+          cx="50%"
+          cy="50%"
+          labelLine={false}
+          outerRadius={80}
+          fill="#8884d8"
+          dataKey="value"
+          isAnimationActive={false}
+        >
+          {data.map((_, index) => (
+            <Cell
+              key={`cell-${index}`}
+              fill={COLORS[index % COLORS.length]}
+            />
+          ))}
+        </Pie>
+        <Tooltip />
+        <Legend />
+      </PieChart>
+    </ResponsiveContainer>
+  );
+};
+
 export default function AdminSurveyManagement() {
   const config = useAppConfig();
   const [taskSets, setTaskSets] = useState<TaskSet[]>([]);
@@ -252,80 +327,6 @@ export default function AdminSurveyManagement() {
         : [...prev.taskSet_ids, id];
       return { ...prev, taskSet_ids: updatedIds };
     });
-  };
-
-  const InfoPopup = ({
-    show,
-    onClose,
-    content,
-  }: {
-    show: boolean;
-    onClose: () => void;
-    content: string;
-  }) => {
-    if (!show) return null;
-    return (
-      <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
-        <div className="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
-          <div className="mt-3 text-center">
-            <h3 className="text-lg leading-6 font-medium text-gray-900">
-              Survey Name Information
-            </h3>
-            <div className="mt-2 px-7 py-3">
-              <p className="text-sm text-gray-500">{content}</p>
-            </div>
-            <div className="items-center px-4 py-3">
-              <button
-                onClick={onClose}
-                className="px-4 py-2 bg-blue-500 text-white text-base font-medium rounded-md w-full shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-300"
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  };
-
-  const ParticipantStatsPieChart = ({
-    stats,
-  }: {
-    stats: SurveyStats["participantStats"];
-  }) => {
-    const data = [
-      { name: "Not Started", value: stats.notStarted },
-      { name: "In Progress", value: stats.inProgress },
-      { name: "Finished", value: stats.finished },
-    ];
-
-    const COLORS = ["#0088FE", "#00C49F", "#FFBB28"];
-
-    return (
-      <ResponsiveContainer width="100%" height={300}>
-        <PieChart>
-          <Pie
-            data={data}
-            cx="50%"
-            cy="50%"
-            labelLine={false}
-            outerRadius={80}
-            fill="#8884d8"
-            dataKey="value"
-            isAnimationActive={false}
-          >
-            {data.map((_, index) => (
-              <Cell
-                key={`cell-${index}`}
-                fill={COLORS[index % COLORS.length]}
-              />
-            ))}
-          </Pie>
-          <Tooltip />
-          <Legend />
-        </PieChart>
-      </ResponsiveContainer>
-    );
   };
 
   const handleSendReminder = async (surveyId: string) => {

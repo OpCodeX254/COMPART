@@ -1,4 +1,6 @@
 import json
+import sys
+
 import numpy as np
 
 
@@ -11,7 +13,6 @@ def difficulty_classes(scores, ranking_classes):
     for rank, idx in enumerate(order):
         classes[idx] = rank * ranking_classes // n
     return classes
-import sys
 
 def elo_ratings(data, ranking_classes=3, k_factor=32, initial_rating=1000):
     task_ids = set()
@@ -22,6 +23,8 @@ def elo_ratings(data, ranking_classes=3, k_factor=32, initial_rating=1000):
         comparisons.append((p1, p2, difficult))
 
     task_ids = sorted(task_ids)  # fixed order so results are repeatable
+    if not task_ids:
+        return []
     n = len(task_ids)
     task_index = {task: idx for idx, task in enumerate(task_ids)}
 
@@ -41,20 +44,18 @@ def elo_ratings(data, ranking_classes=3, k_factor=32, initial_rating=1000):
             ratings[j] += k_factor * (1 - expected_j)
 
     min_rating = np.min(ratings)
-    adjusted_ratings = ratings - min_rating + 1  
+    adjusted_ratings = ratings - min_rating + 1
     scores = adjusted_ratings / np.sum(adjusted_ratings)
 
     class_of = dict(zip(task_ids, difficulty_classes(scores, ranking_classes)))
     results = []
-    for task, score, rating in zip(task_ids, scores, ratings):
+    for task, score in zip(task_ids, scores):
         difficulty = int(class_of[task])
         results.append({"id": task, "score": float(score), "difficulty": difficulty})
 
     return results
 
 if __name__ == "__main__":
-    import sys
-
     # Comparisons are read from stdin as a JSON array of
     # {"task_1_id", "task_2_id", "difficult_task_id"} objects.
     # Optional argv[1]: number of difficulty classes (default 3).

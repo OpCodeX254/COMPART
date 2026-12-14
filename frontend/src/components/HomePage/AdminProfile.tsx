@@ -1,4 +1,10 @@
-export default function AdminProfile({ isLoading, profile, error }: any) {
+export interface AdminProfileProps {
+  isLoading: boolean;
+  profile: { name: string; username: string; email: string } | null;
+  error: string | null;
+}
+
+export default function AdminProfile({ isLoading, profile, error }: AdminProfileProps) {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-screen">

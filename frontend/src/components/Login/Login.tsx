@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ChangeEvent, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { apiBaseUrl, readError } from "../../utils/authUtil";
 
@@ -9,7 +9,7 @@ function Login() {
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
 
-  const handleLogin = async (e: any) => {
+  const handleLogin = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (isLoading) return;
     setIsLoading(true);
@@ -27,20 +27,25 @@ function Login() {
       }
 
       const data = await response.json();
-      // console.log(data.tokens.accessToken);
       const accessToken = data.tokens.accessToken;
       localStorage.setItem("accessToken", accessToken);
 
       navigate("/home");
-    } catch (err: any) {
-      setError(err instanceof TypeError ? "Cannot reach the server." : err.message);
+    } catch (err) {
+      setError(
+        err instanceof TypeError
+          ? "Cannot reach the server."
+          : err instanceof Error
+            ? err.message
+            : "Login failed.",
+      );
     } finally {
       setIsLoading(false);
     }
   };
 
-  const handleEmailChange = (e: any) => setEmail(e.target.value);
-  const handlePasswordChange = (e: any) => setPassword(e.target.value);
+  const handleEmailChange = (e: ChangeEvent<HTMLInputElement>) => setEmail(e.target.value);
+  const handlePasswordChange = (e: ChangeEvent<HTMLInputElement>) => setPassword(e.target.value);
 
   return (
     <div className="h-[82vh] flex justify-center items-center">

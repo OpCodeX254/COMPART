@@ -1,5 +1,7 @@
 # COMPART
 
+[![CI](https://github.com/OpCodeX254/COMPART/actions/workflows/ci.yml/badge.svg)](https://github.com/OpCodeX254/COMPART/actions/workflows/ci.yml)
+
 COMPART is a web tool for ranking programming tasks by difficulty using
 **pairwise comparison surveys**. Instead of asking people to label each task
 "easy", "medium" or "hard", COMPART shows participants two tasks at a time and
@@ -259,9 +261,12 @@ earlier tokens at once.
 ```
 backend/            NestJS API
   prisma/           Database schema
-  ranking/          Python ranking scripts
+  ranking/          Python ranking scripts (tests in ranking/tests)
   src/              users, tasks, participants, surveys, app-config modules
-frontend/           React app
+                    (unit tests next to the code as *.spec.ts)
+  test/             End-to-end API tests and test helpers
+frontend/           React app (unit tests next to the code as *.test.tsx)
+.github/workflows/  CI: lint, type check, tests and builds on every PR
 samples/            Example CSV files
 docs/               Project report
 docker-compose.yml  MongoDB + backend + frontend
@@ -269,8 +274,9 @@ docker-compose.yml  MongoDB + backend + frontend
 
 ## Contributing and security
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Please report security problems
-privately as described in [SECURITY.md](SECURITY.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md), which also explains how to run the
+lint checks and tests that CI runs on every pull request. Please report
+security problems privately as described in [SECURITY.md](SECURITY.md).
 
 ## License
 

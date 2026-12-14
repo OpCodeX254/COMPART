@@ -57,14 +57,18 @@ export class AuthUserService {
 
   async getTokens(userId: string, email: string, sessionId: string) {
     const payload = { sub: userId, email, sid: sessionId };
+    // Each token gets its own id (jti), so a rotated refresh token always
+    // differs from the old one, even when both are issued in the same second.
     const [accessToken, refreshToken] = await Promise.all([
       this.jwtService.signAsync(payload, {
         secret: process.env.JWT_SECRET_KEY,
         expiresIn: tokenLifetime("JWT_EXPIRES_IN", "1d"),
+        jwtid: randomUUID(),
       }),
       this.jwtService.signAsync(payload, {
         secret: process.env.JWT_REFRESH_TOKEN,
         expiresIn: tokenLifetime("JWT_REFRESH_EXPIRES_IN", "30d"),
+        jwtid: randomUUID(),
       }),
     ]);
     return { accessToken, refreshToken };

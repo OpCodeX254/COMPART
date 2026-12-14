@@ -1,4 +1,7 @@
 import json
+import math
+import sys
+
 import numpy as np
 
 
@@ -11,11 +14,10 @@ def difficulty_classes(scores, ranking_classes):
     for rank, idx in enumerate(order):
         classes[idx] = rank * ranking_classes // n
     return classes
-import math
-import sys
+
 
 def glicko_ratings(data, ranking_classes=3, initial_rating=1500, initial_rd=350):
-   
+
     task_ids = set()
     comparisons = []
     for entry in data:
@@ -24,6 +26,8 @@ def glicko_ratings(data, ranking_classes=3, initial_rating=1500, initial_rd=350)
         comparisons.append((p1, p2, difficult))
 
     task_ids = sorted(task_ids)  # fixed order so results are repeatable
+    if not task_ids:
+        return []
     n = len(task_ids)
     task_index = {task: idx for idx, task in enumerate(task_ids)}
 
@@ -50,10 +54,10 @@ def glicko_ratings(data, ranking_classes=3, initial_rating=1500, initial_rd=350)
         d2_i = 1 / (q**2 * g_rd_j**2 * e_i * (1 - e_i))
         d2_j = 1 / (q**2 * g_rd_i**2 * e_j * (1 - e_j))
 
-        if difficult == p1:  
+        if difficult == p1:
             ratings[i] += q / ((1 / rds[i]**2) + (1 / d2_i)) * g_rd_j * (1 - e_i)
             ratings[j] += q / ((1 / rds[j]**2) + (1 / d2_j)) * g_rd_i * (0 - e_j)
-        elif difficult == p2:  
+        elif difficult == p2:
             ratings[i] += q / ((1 / rds[i]**2) + (1 / d2_i)) * g_rd_j * (0 - e_i)
             ratings[j] += q / ((1 / rds[j]**2) + (1 / d2_j)) * g_rd_i * (1 - e_j)
 
@@ -61,12 +65,12 @@ def glicko_ratings(data, ranking_classes=3, initial_rating=1500, initial_rd=350)
         rds[j] = math.sqrt(1 / ((1 / rds[j]**2) + (1 / d2_j)))
 
     min_rating = np.min(ratings)
-    adjusted_ratings = ratings - min_rating + 1  
+    adjusted_ratings = ratings - min_rating + 1
     scores = adjusted_ratings / np.sum(adjusted_ratings)
 
     class_of = dict(zip(task_ids, difficulty_classes(scores, ranking_classes)))
     results = []
-    for task, score, rating, rd in zip(task_ids, scores, ratings, rds):
+    for task, score in zip(task_ids, scores):
         difficulty = int(class_of[task])
         results.append({
             "id": task,
@@ -77,8 +81,6 @@ def glicko_ratings(data, ranking_classes=3, initial_rating=1500, initial_rd=350)
     return results
 
 if __name__ == "__main__":
-    import sys
-
     # Comparisons are read from stdin as a JSON array of
     # {"task_1_id", "task_2_id", "difficult_task_id"} objects.
     # Optional argv[1]: number of difficulty classes (default 3).
